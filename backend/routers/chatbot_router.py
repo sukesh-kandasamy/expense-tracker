@@ -25,7 +25,7 @@ async def welcome_message(
     Provide a personalized welcome message based on the authenticated user.
     """
     first_name = current_user.get("name", "there").split(" ")[0]
-    return ChatResponse(reply=f"Hi {first_name}! How can I help you with your expense tracking today?")
+    return ChatResponse(reply=f"Hello {first_name}, I am Trackr, your chatbot help to track your expense related things, you can feel free to ask about anything about expenses.")
 
 
 @router.get("/history")

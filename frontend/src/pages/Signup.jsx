@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export default function Signup() {
@@ -8,6 +9,8 @@ export default function Signup() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirm, setConfirm] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);
     const [loading, setLoading] = useState(false);
     const { signup } = useAuth();
     const navigate = useNavigate();
@@ -46,13 +49,23 @@ export default function Signup() {
                         </div>
                         <div>
                             <label htmlFor="password" className="block text-[13px] font-medium text-slate-500 mb-1">Password</label>
-                            <input id="password" type="password" className="w-full px-4 py-3 bg-transparent border-[1.5px] border-gray-200 rounded-md text-sm text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400" placeholder="Min 6 characters"
-                                value={password} onChange={(e) => setPassword(e.target.value)} />
+                            <div className="relative">
+                                <input id="password" type={showPassword ? "text" : "password"} className="w-full pl-4 pr-10 py-3 bg-transparent border-[1.5px] border-gray-200 rounded-md text-sm text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400" placeholder="Min 6 characters"
+                                    value={password} onChange={(e) => setPassword(e.target.value)} />
+                                <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors" onClick={() => setShowPassword(!showPassword)}>
+                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
                         </div>
                         <div>
                             <label htmlFor="confirm" className="block text-[13px] font-medium text-slate-500 mb-1">Confirm password</label>
-                            <input id="confirm" type="password" className="w-full px-4 py-3 bg-transparent border-[1.5px] border-gray-200 rounded-md text-sm text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400" placeholder="Re-enter password"
-                                value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+                            <div className="relative">
+                                <input id="confirm" type={showConfirm ? "text" : "password"} className="w-full pl-4 pr-10 py-3 bg-transparent border-[1.5px] border-gray-200 rounded-md text-sm text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400" placeholder="Re-enter password"
+                                    value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+                                <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors" onClick={() => setShowConfirm(!showConfirm)}>
+                                    {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
                         </div>
                         <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-md font-medium text-sm px-5 py-2.5 transition-all active:scale-95 bg-blue-600 text-white hover:bg-blue-700 shadow-sm w-full !mt-5" disabled={loading}>
                             {loading ? <span className="inline-block w-4 h-4 rounded-full border-2 border-gray-200 border-t-blue-600 animate-spin" /> : 'Create account'}

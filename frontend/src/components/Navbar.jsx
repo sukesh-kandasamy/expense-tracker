@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
     LayoutDashboard, CirclePlus, ReceiptText, Shapes,
-    WalletCards, LogOut, Menu, X,
+    WalletCards, LogOut, Menu, X, Settings
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -12,6 +12,7 @@ const navItems = [
     { path: '/transactions', icon: <ReceiptText strokeWidth={2} />, label: 'Transactions' },
     { path: '/categories', icon: <Shapes strokeWidth={2} />, label: 'Categories' },
     { path: '/budgets', icon: <WalletCards strokeWidth={2} />, label: 'Budgets' },
+    { path: '/settings', icon: <Settings strokeWidth={2} />, label: 'Settings' },
 ];
 
 export default function Navbar({ sidebarOpen, setSidebarOpen }) {

@@ -1,5 +1,5 @@
 from database.connection import get_database
-
+from bson.objectid import ObjectId
 
 async def find_user_by_email(email: str):
     db = get_database()
@@ -25,6 +25,13 @@ async def store_user_token(user_id: str, token: str, expires_at: str):
 async def find_user_by_token(token: str):
     db = get_database()
     return await db.users.find_one({"active_token": token})
+
+async def update_user_profile(user_id: str, update_data: dict):
+    db = get_database()
+    return await db.users.update_one(
+        {"_id": ObjectId(user_id)},
+        {"$set": update_data}
+    )
 
 
 async def ensure_indexes():

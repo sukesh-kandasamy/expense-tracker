@@ -4,9 +4,10 @@ from jose import JWTError, jwt
 from fastapi import HTTPException, status
 
 from config.settings import JWT_SECRET, JWT_ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES
-from models.user_model import find_user_by_email, create_user, store_user_token
-from schemas.auth_schemas import UserSignup, UserLogin
+from models.user_model import find_user_by_email, create_user, store_user_token, update_user_profile
+from schemas.auth_schemas import UserSignup, UserLogin, UserUpdate
 from models.category_model import seed_user_categories
+from bson import ObjectId
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -71,4 +72,41 @@ async def login(data: UserLogin):
         "access_token": token,
         "token_type": "bearer",
         "user": {"id": str(user["_id"]), "name": user["name"], "email": user["email"]}
+    }
+
+
+async def update_profile(user_id: str, data: UserUpdate, current_user_doc: dict):
+    update_data = {}
+    
+    if data.name and data.name.strip() != "":
+        update_data["name"] = data.name.strip()
+        
+    if data.new_password:
+        if not data.current_password:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Current password is required to set a new password"
+            )
+        if not verify_password(data.current_password, current_user_doc["password"]):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Incorrect current password"
+            )
+        update_data["password"] = hash_password(data.new_password)
+        
+    if not update_data:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No valid fields provided to update"
+        )
+        
+    result = await update_user_profile(user_id, update_data)
+    if result.modified_count == 0 and result.matched_count == 0:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+        
+    # Return updated user subset
+    return {
+        "id": user_id,
+        "name": update_data.get("name", current_user_doc.get("name")),
+        "email": current_user_doc["email"]
     }

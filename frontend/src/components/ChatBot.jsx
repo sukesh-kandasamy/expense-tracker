@@ -41,7 +41,7 @@ export default function ChatBot() {
                     }
                 } catch (error) {
                     console.error('Failed to load chat history:', error);
-                    setMessages([{ id: Date.now(), text: "Hi there! How can I help you today?", isBot: true }]);
+                    setMessages([{ id: Date.now(), text: "Hello there, I am Trackr, your chatbot help to track your expense related things, you can feel free to ask about anything about expenses.", isBot: true }]);
                 } finally {
                     setIsTyping(false);
                 }
