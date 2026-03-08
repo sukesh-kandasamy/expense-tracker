@@ -1,15 +1,10 @@
 from models.category_model import (
     get_categories as model_get_list,
     create_category as model_create,
-    delete_category as model_delete,
-    seed_defaults
+    delete_category as model_delete
 )
 from schemas.category_schemas import CategoryCreate
 from fastapi import HTTPException, status
-
-
-async def initialize_defaults():
-    await seed_defaults()
 
 
 async def get_categories(user_id: str):
@@ -22,8 +17,7 @@ async def get_categories(user_id: str):
 async def create_category(data: CategoryCreate, user_id: str):
     category_data = {
         **data.model_dump(),
-        "user_id": user_id,
-        "is_default": False
+        "user_id": user_id
     }
     category = await model_create(category_data)
     category["id"] = str(category.pop("_id"))

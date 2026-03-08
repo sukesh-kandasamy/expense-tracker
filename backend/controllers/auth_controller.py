@@ -6,6 +6,7 @@ from fastapi import HTTPException, status
 from config.settings import JWT_SECRET, JWT_ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES
 from models.user_model import find_user_by_email, create_user, store_user_token
 from schemas.auth_schemas import UserSignup, UserLogin
+from models.category_model import seed_user_categories
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -39,6 +40,9 @@ async def signup(data: UserSignup):
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     user = await create_user(user_data)
+    
+    # Seed individual default categories for this user
+    await seed_user_categories(str(user["_id"]))
     
     expire_time = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     token = create_access_token({"sub": str(user["_id"]), "email": user["email"]})

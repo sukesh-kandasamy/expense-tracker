@@ -8,14 +8,12 @@ from routers.category_router import router as category_router
 from routers.budget_router import router as budget_router
 from routers.dashboard_router import router as dashboard_router
 from routers.chatbot_router import router as chatbot_router
-from controllers.category_controller import initialize_defaults
 from models.user_model import ensure_indexes
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: seed default categories & create indexes
-    await initialize_defaults()
+    # Startup: create indexes
     await ensure_indexes()
     yield
 
