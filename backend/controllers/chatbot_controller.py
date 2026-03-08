@@ -1,17 +1,32 @@
+import google.generativeai as genai
 from schemas.chatbot_schemas import ChatMessage, ChatResponse
+from config.settings import GEMINI_API_KEY
+from fastapi import HTTPException
+
+# Initialize Gemini if key is provided
+if GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
+    model = genai.GenerativeModel('gemini-2.5-flash-lite')
+else:
+    model = None
 
 async def process_chat_message(user_id: str, data: ChatMessage) -> ChatResponse:
-    # Here, we can integrate actual logic or an AI model later
-    # For now, we will return a simulated dynamic response acknowledging the user's message
-    user_msg = data.message.lower()
+    if not model:
+        # Fallback if the user hasn't set their GEMINI_API_KEY yet
+        return ChatResponse(reply="Please set your GEMINI_API_KEY in the backend to start chatting with me!")
+
+    # Combine strict system persona prompt with user message
+    system_prompt = (
+        "You are Trackr, an expert financial expense tracker AI assistant. "
+        "Keep your response concise, helpful, and directly related to finance, budgeting, or managing expenses. "
+        "Do not use markdown formatting like **bold** or bullet points in your current configuration. "
+        f"User Message: {data.message}"
+    )
     
-    reply = f"I received your message: '{data.message}'. Currently, I am a demo bot waiting for full AI integration!"
-    
-    if "expense" in user_msg or "spend" in user_msg:
-        reply = "It sounds like you want to talk about your expenses! Soon I'll be able to pull your exact data."
-    elif "budget" in user_msg:
-        reply = "Budgets are a great way to save money. I'll be able to analyze yours shortly!"
-    elif "hi" in user_msg or "hello" in user_msg:
-        reply = "Hello there! How can I help you track your finances today?"
-        
-    return ChatResponse(reply=reply)
+    try:
+        response = await model.generate_content_async(system_prompt)
+        reply_text = response.text.strip()
+        return ChatResponse(reply=reply_text)
+    except Exception as e:
+        print(f"Gemini API Error: {e}")
+        return ChatResponse(reply="I'm having trouble thinking right now. Please try again later!")

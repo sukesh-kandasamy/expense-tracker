@@ -8,3 +8,4 @@ DB_NAME = os.getenv("DB_NAME", "expense_tracker")
 JWT_SECRET = os.getenv("JWT_SECRET", "super-secret-key-change-in-production")
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "4320"))
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
