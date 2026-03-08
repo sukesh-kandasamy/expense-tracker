@@ -37,7 +37,6 @@ export default function CategoryPieChart({ data }) {
                             <div className="flex items-center gap-2.5">
                                 <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
                                 <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-600 transition-colors group-hover:text-gray-800">
-                                    <Icon name={d.icon || 'HelpCircle'} size={14} strokeWidth={2} className="text-slate-400 group-hover:text-blue-600 transition-colors" />
                                     {d.category}
                                 </span>
                             </div>

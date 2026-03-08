@@ -5,35 +5,81 @@ import client from '../api/client';
 export default function ChatBot() {
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState([]);
-    const [hasWelcomed, setHasWelcomed] = useState(false);
+    const [hasFetchedInitial, setHasFetchedInitial] = useState(false);
+    const [skip, setSkip] = useState(0);
+    const [hasMore, setHasMore] = useState(true);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+
     const [input, setInput] = useState('');
     const [isTyping, setIsTyping] = useState(false);
     const messagesEndRef = useRef(null);
+    const scrollContainerRef = useRef(null);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     };
 
-    // Fetch welcome message on first open
+    // Fetch history or welcome message on first open
     useEffect(() => {
-        if (isOpen && !hasWelcomed) {
-            const fetchWelcome = async () => {
-                setHasWelcomed(true); // Ensure we only try once
+        if (isOpen && !hasFetchedInitial) {
+            const fetchInitial = async () => {
+                setHasFetchedInitial(true);
                 setIsTyping(true);
                 try {
-                    const response = await client.get('/chatbot/welcome');
-                    await new Promise(r => setTimeout(r, 400)); // Smooth UI delay
-                    setMessages([{ id: Date.now(), text: response.data.reply, isBot: true }]);
+                    const response = await client.get('/chatbot/history?skip=0&limit=5');
+                    const history = response.data.messages;
+
+                    if (history.length > 0) {
+                        setMessages(history.map(m => ({ id: m.id || Date.now() + Math.random(), text: m.text, isBot: m.sender === 'bot' })));
+                        setSkip(5);
+                        if (history.length < 5) setHasMore(false);
+                        setTimeout(scrollToBottom, 100);
+                    } else {
+                        // Empty history, fetch welcome
+                        const welcomeRes = await client.get('/chatbot/welcome');
+                        setMessages([{ id: Date.now(), text: welcomeRes.data.reply, isBot: true }]);
+                    }
                 } catch (error) {
-                    console.error('Failed to fetch welcome message:', error);
+                    console.error('Failed to load chat history:', error);
                     setMessages([{ id: Date.now(), text: "Hi there! How can I help you today?", isBot: true }]);
                 } finally {
                     setIsTyping(false);
                 }
             };
-            fetchWelcome();
+            fetchInitial();
         }
-    }, [isOpen, hasWelcomed]);
+    }, [isOpen, hasFetchedInitial]);
+
+    const handleScroll = async (e) => {
+        const { scrollTop } = e.target;
+        if (scrollTop === 0 && hasMore && !isLoadingMore && messages.length > 0) {
+            setIsLoadingMore(true);
+            try {
+                const response = await client.get(`/chatbot/history?skip=${skip}&limit=5`);
+                const olderMessages = response.data.messages;
+
+                if (olderMessages.length > 0) {
+                    const currentScrollHeight = scrollContainerRef.current.scrollHeight;
+                    const formatted = olderMessages.map(m => ({ id: m.id || Date.now() + Math.random(), text: m.text, isBot: m.sender === 'bot' }));
+
+                    setMessages(prev => [...formatted, ...prev]);
+                    setSkip(prev => prev + olderMessages.length);
+
+                    // Maintain scroll position after prepend
+                    requestAnimationFrame(() => {
+                        if (scrollContainerRef.current) {
+                            scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight - currentScrollHeight;
+                        }
+                    });
+                }
+                if (olderMessages.length < 5) setHasMore(false);
+            } catch (error) {
+                console.error("Failed to fetch older messages:", error);
+            } finally {
+                setIsLoadingMore(false);
+            }
+        }
+    };
 
     useEffect(() => {
         scrollToBottom();
@@ -50,6 +96,7 @@ export default function ChatBot() {
         setMessages(prev => [...prev, userMessage]);
         setInput('');
         setIsTyping(true);
+        setSkip(prev => prev + 1); // Account for new user message
 
         try {
             // Send request to backend API
@@ -65,6 +112,7 @@ export default function ChatBot() {
                 text: response.data.reply,
                 isBot: true
             }]);
+            setSkip(prev => prev + 1); // Account for new bot message
         } catch (error) {
             console.error('Chatbot API error:', error);
             setMessages(prev => [...prev, {
@@ -106,7 +154,16 @@ export default function ChatBot() {
                     </div>
 
                     {/* Messages */}
-                    <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50 flex flex-col">
+                    <div
+                        className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50 flex flex-col"
+                        ref={scrollContainerRef}
+                        onScroll={handleScroll}
+                    >
+                        {isLoadingMore && (
+                            <div className="flex justify-center py-2">
+                                <Loader2 className="w-5 h-5 text-[#007550] animate-spin" />
+                            </div>
+                        )}
                         {messages.map((msg) => (
                             <div
                                 key={msg.id}
