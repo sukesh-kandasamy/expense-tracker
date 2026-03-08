@@ -1,0 +1,181 @@
+import { useState, useRef, useEffect } from 'react';
+import { MessageCircle, X, Send, User, Bot, Loader2 } from 'lucide-react';
+import client from '../api/client';
+
+export default function ChatBot() {
+    const [isOpen, setIsOpen] = useState(false);
+    const [messages, setMessages] = useState([]);
+    const [hasWelcomed, setHasWelcomed] = useState(false);
+    const [input, setInput] = useState('');
+    const [isTyping, setIsTyping] = useState(false);
+    const messagesEndRef = useRef(null);
+
+    const scrollToBottom = () => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    // Fetch welcome message on first open
+    useEffect(() => {
+        if (isOpen && !hasWelcomed) {
+            const fetchWelcome = async () => {
+                setHasWelcomed(true); // Ensure we only try once
+                setIsTyping(true);
+                try {
+                    const response = await client.get('/chatbot/welcome');
+                    await new Promise(r => setTimeout(r, 400)); // Smooth UI delay
+                    setMessages([{ id: Date.now(), text: response.data.reply, isBot: true }]);
+                } catch (error) {
+                    console.error('Failed to fetch welcome message:', error);
+                    setMessages([{ id: Date.now(), text: "Hi there! How can I help you today?", isBot: true }]);
+                } finally {
+                    setIsTyping(false);
+                }
+            };
+            fetchWelcome();
+        }
+    }, [isOpen, hasWelcomed]);
+
+    useEffect(() => {
+        scrollToBottom();
+    }, [messages, isTyping]);
+
+    const handleSend = async (e) => {
+        e.preventDefault();
+        if (!input.trim() || isTyping) return;
+
+        const currentInput = input;
+
+        // Add user message immediately
+        const userMessage = { id: Date.now(), text: currentInput, isBot: false };
+        setMessages(prev => [...prev, userMessage]);
+        setInput('');
+        setIsTyping(true);
+
+        try {
+            // Send request to backend API
+            const response = await client.post('/chatbot/', {
+                message: currentInput
+            });
+
+            // Wait slightly for smoother UX even on fast responses
+            await new Promise(r => setTimeout(r, 600));
+
+            setMessages(prev => [...prev, {
+                id: Date.now(),
+                text: response.data.reply,
+                isBot: true
+            }]);
+        } catch (error) {
+            console.error('Chatbot API error:', error);
+            setMessages(prev => [...prev, {
+                id: Date.now(),
+                text: "I'm sorry, I am having trouble connecting to the server right now.",
+                isBot: true
+            }]);
+        } finally {
+            setIsTyping(false);
+        }
+    };
+
+    return (
+        <div className="fixed bottom-6 right-6 z-[9999] flex flex-col items-end">
+            {/* Chat Window */}
+            {isOpen && (
+                <div className="mb-4 w-[340px] sm:w-[400px] h-[500px] bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden animate-in slide-in-from-bottom-5">
+                    {/* Header */}
+                    <div className="bg-[#007550] p-4 text-white flex justify-between items-center shadow-sm z-10">
+                        <div className="flex items-center gap-3">
+                            <div className="bg-white/20 p-1.5 rounded-lg">
+                                <Bot size={22} className="text-white" />
+                            </div>
+                            <div>
+                                <h3 className="font-semibold text-[15px] leading-tight">Trackr Assistant</h3>
+                                <p className="text-xs text-blue-100 flex items-center gap-1">
+                                    <span className="w-1.5 h-1.5 bg-green-400 rounded-full inline-block animate-pulse"></span>
+                                    Online
+                                </p>
+                            </div>
+                        </div>
+                        <button
+                            onClick={() => setIsOpen(false)}
+                            className="text-white/80 hover:text-white hover:bg-white/10 p-1.5 rounded-xl transition-colors"
+                            title="Close chat"
+                        >
+                            <X size={20} />
+                        </button>
+                    </div>
+
+                    {/* Messages */}
+                    <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50 flex flex-col">
+                        {messages.map((msg) => (
+                            <div
+                                key={msg.id}
+                                className={`flex gap-3 ${msg.isBot ? 'flex-row' : 'flex-row-reverse'}`}
+                            >
+                                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm ${msg.isBot ? 'bg-gradient-to-br from-[#007550] to-[#22C55E] text-white' : 'bg-slate-200 text-slate-600'}`}>
+                                    {msg.isBot ? <Bot size={16} /> : <User size={16} />}
+                                </div>
+                                <div
+                                    className={`max-w-[75%] px-4 py-2.5 rounded-2xl shadow-sm ${msg.isBot
+                                        ? 'bg-white border border-slate-100 text-gray-800 rounded-tl-sm'
+                                        : 'bg-[#007550] text-white rounded-tr-sm'
+                                        }`}
+                                >
+                                    <p className="text-[14px] leading-relaxed">{msg.text}</p>
+                                </div>
+                            </div>
+                        ))}
+
+                        {/* Typing Indicator */}
+                        {isTyping && (
+                            <div className="flex gap-3 flex-row items-center animate-in fade-in duration-300">
+                                <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm bg-gradient-to-br from-[#007550] to-[#22C55E] text-white">
+                                    <Bot size={16} />
+                                </div>
+                                <div className="bg-white border border-slate-100 px-4 py-3 rounded-2xl rounded-tl-sm shadow-sm flex gap-1">
+                                    <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
+                                    <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
+                                    <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce"></span>
+                                </div>
+                            </div>
+                        )}
+                        <div ref={messagesEndRef} />
+                    </div>
+
+                    {/* Input Area */}
+                    <form onSubmit={handleSend} className="p-3 bg-white border-t border-slate-100 flex gap-2">
+                        <input
+                            type="text"
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
+                            placeholder="Ask about your finances..."
+                            className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200/50 focus:bg-white border border-transparent focus:border-[#007550]/30 rounded-full text-[14px] transition-colors focus:outline-none focus:ring-4 focus:ring-[#007550]/10"
+                        />
+                        <button
+                            type="submit"
+                            disabled={!input.trim() || isTyping}
+                            className="w-11 h-11 flex items-center justify-center bg-[#007550] text-white rounded-full hover:bg-[#007550]/90 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                            title="Send message"
+                        >
+                            <Send size={18} className="translate-x-[-1px] translate-y-[1px]" />
+                        </button>
+                    </form>
+                </div>
+            )}
+
+            {/* Floating Button */}
+            {!isOpen && (
+                <button
+                    onClick={() => setIsOpen(true)}
+                    className="group relative w-14 h-14 bg-gradient-to-br from-[#007550] to-[#22C55E] rounded-full shadow-lg hover:shadow-xl flex items-center justify-center text-white hover:scale-105 transition-all duration-300"
+                    aria-label="Open Trackr Assistant"
+                >
+                    <MessageCircle size={28} className="group-hover:hidden transition-all" />
+                    <Bot size={28} className="hidden group-hover:block transition-all" />
+                    {/* Notification Dot */}
+                    <span className="absolute top-0 right-0 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full"></span>
+                </button>
+            )}
+        </div>
+    );
+}
