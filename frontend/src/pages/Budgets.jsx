@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import BudgetCard from '../components/BudgetCard';
 import EmptyState from '../components/EmptyState';
 import DeleteConfirmModal from '../components/DeleteConfirmModal';
-import { getCurrentMonth } from '../utils/formatters';
+import { getCurrentMonth, getCurrencySymbol } from '../utils/formatters';
 import { Plus, WalletCards } from 'lucide-react';
 
 export default function Budgets() {
@@ -65,32 +65,32 @@ export default function Budgets() {
                     <p className="text-sm text-slate-400 mt-0.5">Track spending limits</p>
                 </div>
                 <div className="flex gap-3 items-center">
-                    <input type="month" className="w-full px-4 py-3 bg-transparent border-[1.5px] border-gray-200 rounded-md text-sm text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400 w-[150px] text-[13px]" value={month} onChange={(e) => setMonth(e.target.value)} />
-                    <button className="inline-flex items-center justify-center gap-2 rounded-md font-medium text-sm px-5 py-2.5 transition-all active:scale-95 bg-blue-600 text-white hover:bg-blue-700 shadow-sm" onClick={() => setShowForm(!showForm)}><Plus size={18} strokeWidth={2} /> Set budget</button>
+                    <input type="month" max={getCurrentMonth()} className="px-4 py-3 bg-transparent border-[1.5px] border-gray-200 rounded-md text-sm text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400 w-[150px] text-[13px]" value={month} onChange={(e) => setMonth(e.target.value)} />
+                    <button className="whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-md font-medium text-sm px-5 py-2.5 transition-all active:scale-95 bg-blue-600 text-white hover:bg-blue-700 shadow-sm" onClick={() => setShowForm(!showForm)}><Plus size={18} strokeWidth={2} /> Set budget</button>
                 </div>
             </div>
 
             {showForm && (
                 <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-[0_8px_13px_-3px_rgba(0,0,0,0.07)] mb-5 max-w-[440px] animate-[fadeIn_0.3s_ease_forwards]">
                     <form onSubmit={handleSubmit} className="space-y-4">
-                        <div className="grid grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
-                                <label className="block text-[11px] font-medium text-slate-400 mb-1 uppercase tracking-wide">Category</label>
-                                <select className="w-full px-4 py-3 bg-transparent border-[1.5px] border-gray-200 rounded-md text-sm text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                                <label className="block text-[11px] font-medium text-slate-400 mb-1.5 uppercase tracking-wide">Category</label>
+                                <select className="w-full px-3 py-2.5 bg-transparent border-[1.5px] border-gray-200 rounded-md text-sm text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
                                     <option value="overall">Overall</option>
-                                    {categories.map((c) => <option key={c.id} value={c.name}>{c.icon} {c.name}</option>)}
+                                    {categories.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-[11px] font-medium text-slate-400 mb-1 uppercase tracking-wide">Month</label>
-                                <input type="month" className="w-full px-4 py-3 bg-transparent border-[1.5px] border-gray-200 rounded-md text-sm text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400" value={form.month} onChange={(e) => setForm({ ...form, month: e.target.value })} />
+                                <label className="block text-[11px] font-medium text-slate-400 mb-1.5 uppercase tracking-wide">Month</label>
+                                <input type="month" max={getCurrentMonth()} className="w-full pl-3 pr-1 py-2.5 bg-transparent border-[1.5px] border-gray-200 rounded-md text-[13px] text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400" value={form.month} onChange={(e) => setForm({ ...form, month: e.target.value })} />
                             </div>
                             <div>
-                                <label className="block text-[11px] font-medium text-slate-400 mb-1 uppercase tracking-wide">Limit ($)</label>
-                                <input type="number" step="0.01" className="w-full px-4 py-3 bg-transparent border-[1.5px] border-gray-200 rounded-md text-sm text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400" placeholder="500" value={form.limit} onChange={(e) => setForm({ ...form, limit: e.target.value })} />
+                                <label className="block text-[11px] font-medium text-slate-400 mb-1.5 uppercase tracking-wide">Limit ({getCurrencySymbol()})</label>
+                                <input type="number" step="0.01" className="w-full px-3 py-2.5 bg-transparent border-[1.5px] border-gray-200 rounded-md text-sm text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="500" value={form.limit} onChange={(e) => setForm({ ...form, limit: e.target.value })} />
                             </div>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 pt-2">
                             <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-md font-medium px-3 py-1.5 text-xs transition-all active:scale-95 bg-blue-600 text-white hover:bg-blue-700 shadow-sm">Save</button>
                             <button type="button" className="inline-flex items-center justify-center gap-2 rounded-md font-medium px-3 py-1.5 text-xs transition-all active:scale-95 bg-transparent text-slate-500 hover:bg-slate-100" onClick={() => setShowForm(false)}>Cancel</button>
                         </div>

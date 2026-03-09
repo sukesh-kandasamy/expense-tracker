@@ -38,6 +38,7 @@ async def signup(data: UserSignup):
         "name": data.name,
         "email": data.email,
         "password": hash_password(data.password),
+        "currency": "USD",
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     user = await create_user(user_data)
@@ -52,7 +53,7 @@ async def signup(data: UserSignup):
     return {
         "access_token": token,
         "token_type": "bearer",
-        "user": {"id": str(user["_id"]), "name": user["name"], "email": user["email"]}
+        "user": {"id": str(user["_id"]), "name": user["name"], "email": user["email"], "currency": user.get("currency", "INR")}
     }
 
 
@@ -71,7 +72,7 @@ async def login(data: UserLogin):
     return {
         "access_token": token,
         "token_type": "bearer",
-        "user": {"id": str(user["_id"]), "name": user["name"], "email": user["email"]}
+        "user": {"id": str(user["_id"]), "name": user["name"], "email": user["email"], "currency": user.get("currency", "INR")}
     }
 
 
@@ -80,6 +81,9 @@ async def update_profile(user_id: str, data: UserUpdate, current_user_doc: dict)
     
     if data.name and data.name.strip() != "":
         update_data["name"] = data.name.strip()
+        
+    if data.currency and data.currency.strip() in ["INR", "USD", "EURO"]:
+        update_data["currency"] = data.currency.strip()
         
     if data.new_password:
         if not data.current_password:
@@ -108,5 +112,6 @@ async def update_profile(user_id: str, data: UserUpdate, current_user_doc: dict)
     return {
         "id": user_id,
         "name": update_data.get("name", current_user_doc.get("name")),
-        "email": current_user_doc["email"]
+        "email": current_user_doc["email"],
+        "currency": update_data.get("currency", current_user_doc.get("currency", "USD"))
     }

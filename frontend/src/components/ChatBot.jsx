@@ -1,6 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, User, Bot, Loader2 } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import client from '../api/client';
+import { getCurrencySymbol } from '../utils/formatters';
 
 export default function ChatBot() {
     const [isOpen, setIsOpen] = useState(false);
@@ -9,6 +12,7 @@ export default function ChatBot() {
     const [skip, setSkip] = useState(0);
     const [hasMore, setHasMore] = useState(true);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
+    const [tableData, setTableData] = useState(null);
 
     const [input, setInput] = useState('');
     const [isTyping, setIsTyping] = useState(false);
@@ -131,7 +135,7 @@ export default function ChatBot() {
             {isOpen && (
                 <div className="mb-4 w-[340px] sm:w-[400px] h-[500px] bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden animate-in slide-in-from-bottom-5">
                     {/* Header */}
-                    <div className="bg-[#007550] p-4 text-white flex justify-between items-center shadow-sm z-10">
+                    <div className="bg-brand p-4 text-white flex justify-between items-center shadow-sm z-10">
                         <div className="flex items-center gap-3">
                             <div className="bg-white/20 p-1.5 rounded-lg">
                                 <Bot size={22} className="text-white" />
@@ -161,7 +165,7 @@ export default function ChatBot() {
                     >
                         {isLoadingMore && (
                             <div className="flex justify-center py-2">
-                                <Loader2 className="w-5 h-5 text-[#007550] animate-spin" />
+                                <Loader2 className="w-5 h-5 text-brand animate-spin" />
                             </div>
                         )}
                         {messages.map((msg) => (
@@ -169,16 +173,56 @@ export default function ChatBot() {
                                 key={msg.id}
                                 className={`flex gap-3 ${msg.isBot ? 'flex-row' : 'flex-row-reverse'}`}
                             >
-                                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm ${msg.isBot ? 'bg-gradient-to-br from-[#007550] to-[#22C55E] text-white' : 'bg-slate-200 text-slate-600'}`}>
+                                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm ${msg.isBot ? 'bg-gradient-to-br from-brand to-[#22C55E] text-white' : 'bg-slate-200 text-slate-600'}`}>
                                     {msg.isBot ? <Bot size={16} /> : <User size={16} />}
                                 </div>
                                 <div
-                                    className={`max-w-[75%] px-4 py-2.5 rounded-2xl shadow-sm ${msg.isBot
+                                    className={`max-w-[85%] sm:max-w-[75%] px-4 py-2.5 rounded-2xl shadow-sm ${msg.isBot
                                         ? 'bg-white border border-slate-100 text-gray-800 rounded-tl-sm'
-                                        : 'bg-[#007550] text-white rounded-tr-sm'
+                                        : 'bg-brand text-white rounded-tr-sm'
                                         }`}
                                 >
-                                    <p className="text-[14px] leading-relaxed">{msg.text}</p>
+                                    <div className="text-[14px] leading-relaxed prose prose-sm max-w-none prose-p:my-1 prose-table:my-2 prose-th:bg-brand prose-th:text-white prose-th:px-2 prose-th:py-1 prose-td:px-2 prose-td:py-1 prose-td:border prose-td:border-slate-200">
+                                        <ReactMarkdown
+                                            remarkPlugins={[remarkGfm]}
+                                            components={{
+                                                code({ node, inline, className, children, ...props }) {
+                                                    const match = /language-(\w+)/.exec(className || '');
+                                                    const rawText = String(children).replace(/\n$/, '');
+
+                                                    // Detect if it is the expenses JSON block either by language or by raw JSON array format
+                                                    const isExpensesBlock = (match && match[1] === 'expenses') || (rawText.startsWith('[{') && rawText.endsWith('}]'));
+
+                                                    if (!inline && isExpensesBlock) {
+                                                        try {
+                                                            const data = JSON.parse(rawText);
+                                                            return (
+                                                                <div className="mt-2.5">
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => setTableData(data)}
+                                                                        className="w-full text-[13px] bg-white text-brand border border-brand px-3 py-2 rounded-lg hover:bg-slate-50 font-medium transition-colors shadow-sm"
+                                                                    >
+                                                                        View Details in Table
+                                                                    </button>
+                                                                </div>
+                                                            );
+                                                        } catch (e) {
+                                                            return <code className={className} {...props}>{children}</code>;
+                                                        }
+                                                    }
+                                                    return <code className={className} {...props}>{children}</code>;
+                                                },
+                                                table: ({ node, ...props }) => (
+                                                    <div className="overflow-x-auto my-2 rounded-md border border-slate-200 hide-scrollbar">
+                                                        <table className="w-full text-left min-w-max border-collapse" {...props} />
+                                                    </div>
+                                                )
+                                            }}
+                                        >
+                                            {msg.text}
+                                        </ReactMarkdown>
+                                    </div>
                                 </div>
                             </div>
                         ))}
@@ -186,7 +230,7 @@ export default function ChatBot() {
                         {/* Typing Indicator */}
                         {isTyping && (
                             <div className="flex gap-3 flex-row items-center animate-in fade-in duration-300">
-                                <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm bg-gradient-to-br from-[#007550] to-[#22C55E] text-white">
+                                <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 shadow-sm bg-gradient-to-br from-brand to-[#22C55E] text-white">
                                     <Bot size={16} />
                                 </div>
                                 <div className="bg-white border border-slate-100 px-4 py-3 rounded-2xl rounded-tl-sm shadow-sm flex gap-1">
@@ -206,12 +250,12 @@ export default function ChatBot() {
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
                             placeholder="Ask about your finances..."
-                            className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200/50 focus:bg-white border border-transparent focus:border-[#007550]/30 rounded-full text-[14px] transition-colors focus:outline-none focus:ring-4 focus:ring-[#007550]/10"
+                            className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200/50 focus:bg-white border border-transparent focus:border-brand/30 rounded-full text-[14px] transition-colors focus:outline-none focus:ring-4 focus:ring-brand/10"
                         />
                         <button
                             type="submit"
                             disabled={!input.trim() || isTyping}
-                            className="w-11 h-11 flex items-center justify-center bg-[#007550] text-white rounded-full hover:bg-[#007550]/90 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                            className="w-11 h-11 flex items-center justify-center bg-brand text-white rounded-full hover:bg-dark transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                             title="Send message"
                         >
                             <Send size={18} className="translate-x-[-1px] translate-y-[1px]" />
@@ -224,7 +268,7 @@ export default function ChatBot() {
             {!isOpen && (
                 <button
                     onClick={() => setIsOpen(true)}
-                    className="group relative w-14 h-14 bg-gradient-to-br from-[#007550] to-[#22C55E] rounded-full shadow-lg hover:shadow-xl flex items-center justify-center text-white hover:scale-105 transition-all duration-300"
+                    className="group relative w-14 h-14 bg-gradient-to-br from-brand to-[#22C55E] rounded-full shadow-lg hover:shadow-xl flex items-center justify-center text-white hover:scale-105 transition-all duration-300"
                     aria-label="Open Trackr Assistant"
                 >
                     <MessageCircle size={28} className="group-hover:hidden transition-all" />
@@ -232,6 +276,55 @@ export default function ChatBot() {
                     {/* Notification Dot */}
                     <span className="absolute top-0 right-0 w-3.5 h-3.5 bg-red-500 border-2 border-white rounded-full"></span>
                 </button>
+            )}
+            {/* Expense Table Modal */}
+            {tableData && (
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+                    <div className="bg-white rounded-2xl shadow-2xl w-[90%] max-w-2xl max-h-[80vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+                        <div className="bg-brand p-4 text-white flex justify-between items-center">
+                            <h3 className="font-semibold text-[16px]">Expense Breakdown</h3>
+                            <button
+                                onClick={() => setTableData(null)}
+                                className="text-white/80 hover:text-white hover:bg-white/20 p-1.5 rounded-lg transition-colors"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-4 overflow-y-auto">
+                            <div className="border border-slate-200 rounded-xl overflow-hidden">
+                                <table className="w-full text-left border-collapse min-w-[500px]">
+                                    <thead className="bg-slate-50">
+                                        <tr>
+                                            <th className="p-3 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">Date</th>
+                                            <th className="p-3 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">Category</th>
+                                            <th className="p-3 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">Amount</th>
+                                            <th className="p-3 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100">
+                                        {tableData.map((item, i) => (
+                                            <tr key={i} className="hover:bg-slate-50/50 transition-colors">
+                                                <td className="p-3 text-sm text-slate-700 whitespace-nowrap">{item.date}</td>
+                                                <td className="p-3 text-sm">
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
+                                                        {item.category}
+                                                    </span>
+                                                </td>
+                                                <td className="p-3 text-sm font-semibold text-brand whitespace-nowrap">{getCurrencySymbol()}{item.amount}</td>
+                                                <td className="p-3 text-sm text-slate-600 truncate max-w-[200px]" title={item.description}>{item.description}</td>
+                                            </tr>
+                                        ))}
+                                        {tableData.length === 0 && (
+                                            <tr>
+                                                <td colSpan="4" className="p-4 text-center text-slate-500 text-sm">No expenses match this query.</td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );

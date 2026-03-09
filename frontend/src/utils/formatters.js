@@ -2,12 +2,51 @@
  * Format a number as currency (USD).
  */
 export function formatCurrency(amount) {
-    return new Intl.NumberFormat('en-IN', {
+    let currency = 'USD';
+    try {
+        const userStr = localStorage.getItem('user');
+        if (userStr) {
+            const user = JSON.parse(userStr);
+            if (user.currency) {
+                currency = user.currency;
+            }
+        }
+    } catch (e) {
+        // Fallback gracefully if localStorage isn't available
+    }
+
+    let locale = 'en-IN';
+    if (currency === 'USD') locale = 'en-US';
+    if (currency === 'EURO') locale = 'en-DE'; // Using Germany for standard Euro formatting
+
+    let actualCurrency = currency === 'EURO' ? 'EUR' : currency;
+
+    return new Intl.NumberFormat(locale, {
         style: 'currency',
-        currency: 'INR',
+        currency: actualCurrency,
         minimumFractionDigits: 0,
         maximumFractionDigits: 2,
     }).format(amount);
+}
+
+/**
+ * Get the current currency symbol.
+ */
+export function getCurrencySymbol() {
+    let currency = 'USD';
+    try {
+        const userStr = localStorage.getItem('user');
+        if (userStr) {
+            const user = JSON.parse(userStr);
+            if (user.currency) {
+                currency = user.currency;
+            }
+        }
+    } catch (e) { }
+
+    if (currency === 'INR') return '₹';
+    if (currency === 'EURO') return '€';
+    return '$';
 }
 
 /**

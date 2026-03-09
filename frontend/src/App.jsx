@@ -13,6 +13,8 @@ import Transactions from './pages/Transactions';
 import Categories from './pages/Categories';
 import Budgets from './pages/Budgets';
 import Settings from './pages/Settings';
+import LLMLogs from './pages/LLMLogs';
+import RecycleBin from './pages/RecycleBin';
 import ChatBot from './components/ChatBot';
 
 function AppLayout() {
@@ -22,6 +24,7 @@ function AppLayout() {
   if (!user) {
     return (
       <Routes>
+        <Route path="/test" element={<LLMLogs />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
@@ -43,19 +46,21 @@ function AppLayout() {
         <main>
           <div className="mx-auto max-w-screen-2xl p-4 md:p-6 2xl:p-10">
             <Routes>
+              <Route path="/test" element={<LLMLogs />} />
               <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
               <Route path="/add" element={<ProtectedRoute><AddExpense /></ProtectedRoute>} />
               <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
               <Route path="/categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
               <Route path="/budgets" element={<ProtectedRoute><Budgets /></ProtectedRoute>} />
+              <Route path="/recycle-bin" element={<ProtectedRoute><RecycleBin /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
         </main>
-      </div>
+      </div >
       <ChatBot />
-    </div>
+    </div >
   );
 }
 
@@ -75,7 +80,7 @@ export default function App() {
               padding: '10px 16px',
               boxShadow: '0 4px 20px rgba(0,0,0,0.12)',
             },
-            success: { iconTheme: { primary: '#007550', secondary: '#fff' } },
+            success: { iconTheme: { primary: '#00ADB5', secondary: '#fff' } },
             error: { iconTheme: { primary: '#dc2626', secondary: '#fff' } },
           }}
         />

@@ -3,7 +3,7 @@ import { formatCurrency } from '../utils/formatters';
 function barColor(pct) {
     if (pct >= 100) return '#ef4444'; // text-red-500
     if (pct >= 80) return '#f59e0b';  // text-amber-500
-    return '#007550';                 // tracking TailAdmin blue
+    return '#00ADB5';                 // tracking TailAdmin blue
 }
 
 export default function BudgetCard({ budget, onDelete }) {

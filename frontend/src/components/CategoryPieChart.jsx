@@ -7,7 +7,7 @@ import { formatCurrency } from '../utils/formatters';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
-const COLORS = ['#007550', '#6577f3', '#8fd0ef', '#0fadcf', '#333a48', '#8a99af', '#e2e8f0', '#94a3b8'];
+const COLORS = ['#00ADB5', '#6577f3', '#8fd0ef', '#0fadcf', '#333a48', '#8a99af', '#e2e8f0', '#94a3b8'];
 
 export default function CategoryPieChart({ data }) {
     if (!data || data.length === 0) return <EmptyState icon={<PieChart size={40} strokeWidth={1.5} className="text-slate-700 mb-4 drop-shadow-sm opacity-50" />} title="No data" description="Add expenses to see your breakdown" />;
@@ -24,7 +24,7 @@ export default function CategoryPieChart({ data }) {
                         responsive: true, maintainAspectRatio: false,
                         plugins: {
                             legend: { display: false },
-                            tooltip: { backgroundColor: '#1c2434', titleColor: '#fff', bodyColor: '#8a99af', borderWidth: 0, cornerRadius: 5, padding: 12, callbacks: { label: (c) => ` ₹${c.parsed.toFixed(2)}` } },
+                            tooltip: { backgroundColor: '#222831', titleColor: '#fff', bodyColor: '#8a99af', borderWidth: 0, cornerRadius: 5, padding: 12, callbacks: { label: (c) => ` ₹${c.parsed.toFixed(2)}` } },
                         },
                     }}
                 />

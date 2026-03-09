@@ -30,7 +30,7 @@ export default function Signup() {
         <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
             <div className="w-full max-w-[360px] animate-[fadeIn_0.3s_ease_forwards]">
                 <div className="text-center mb-8">
-                    <div className="w-10 h-10 bg-[#007550] rounded-lg flex items-center justify-center text-white text-lg font-bold mx-auto mb-4">$</div>
+                    <div className="w-10 h-10 bg-brand rounded-lg flex items-center justify-center text-white text-lg font-bold mx-auto mb-4">$</div>
                     <h1 className="text-xl font-bold text-gray-800">Create account</h1>
                     <p className="text-sm text-slate-400 mt-1">Start tracking your expenses</p>
                 </div>
@@ -74,7 +74,7 @@ export default function Signup() {
                 </div>
 
                 <p className="text-center mt-6 text-[13px] text-slate-400">
-                    Have an account? <Link to="/login" className="text-[#007550] font-medium no-underline hover:underline">Sign in</Link>
+                    Have an account? <Link to="/login" className="text-brand font-medium no-underline hover:underline">Sign in</Link>
                 </p>
             </div>
         </div>

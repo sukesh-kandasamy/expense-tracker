@@ -1,5 +1,6 @@
 from bson import ObjectId
 from database.connection import get_database
+from datetime import datetime, timezone
 
 
 async def create_expense(expense_data: dict):
@@ -12,7 +13,8 @@ async def create_expense(expense_data: dict):
 async def get_expenses(user_id: str, skip: int = 0, limit: int = 10,
                        sort_by: str = "date", sort_order: int = -1,
                        category: str = None, date_from: str = None,
-                       date_to: str = None, payment_method: str = None):
+                       date_to: str = None, payment_method: str = None,
+                       description: str = None):
     db = get_database()
     query = {"user_id": user_id}
 
@@ -20,6 +22,8 @@ async def get_expenses(user_id: str, skip: int = 0, limit: int = 10,
         query["category"] = category
     if payment_method:
         query["payment_method"] = payment_method
+    if description:
+        query["description"] = {"$regex": description, "$options": "i"}
     if date_from or date_to:
         query["date"] = {}
         if date_from:
@@ -55,7 +59,39 @@ async def update_expense(expense_id: str, user_id: str, update_data: dict):
 
 async def delete_expense(expense_id: str, user_id: str):
     db = get_database()
-    result = await db.expenses.delete_one({
+    expense = await db.expenses.find_one_and_delete({
+        "_id": ObjectId(expense_id),
+        "user_id": user_id
+    })
+    if expense:
+        expense["deleted_at"] = datetime.now(timezone.utc).isoformat()
+        await db.recycle_bin.insert_one(expense)
+        return True
+    return False
+
+async def get_recycled_expenses(user_id: str, skip: int = 0, limit: int = 10):
+    db = get_database()
+    cursor = db.recycle_bin.find({"user_id": user_id}).sort("deleted_at", -1).skip(skip).limit(limit)
+    expenses = await cursor.to_list(length=limit)
+    total = await db.recycle_bin.count_documents({"user_id": user_id})
+    return expenses, total
+
+async def restore_expense(expense_id: str, user_id: str):
+    db = get_database()
+    expense = await db.recycle_bin.find_one_and_delete({
+        "_id": ObjectId(expense_id),
+        "user_id": user_id
+    })
+    if expense:
+        # Remove the deleted_at flag before restoring
+        expense.pop("deleted_at", None)
+        await db.expenses.insert_one(expense)
+        return True
+    return False
+
+async def permanent_delete_expense(expense_id: str, user_id: str):
+    db = get_database()
+    result = await db.recycle_bin.delete_one({
         "_id": ObjectId(expense_id),
         "user_id": user_id
     })

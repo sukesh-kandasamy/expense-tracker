@@ -16,6 +16,7 @@ class UserUpdate(BaseModel):
     name: Optional[str] = None
     current_password: Optional[str] = None
     new_password: Optional[str] = None
+    currency: Optional[str] = None
 
 
 class TokenResponse(BaseModel):

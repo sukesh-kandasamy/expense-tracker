@@ -8,6 +8,7 @@ export default function Settings() {
     const { user, updateUser } = useAuth();
 
     const [name, setName] = useState(user?.name || '');
+    const [currency, setCurrency] = useState(user?.currency || 'USD');
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -35,6 +36,7 @@ export default function Settings() {
         try {
             const updatePayload = {};
             if (name !== user.name) updatePayload.name = name;
+            if (currency !== (user.currency || 'USD')) updatePayload.currency = currency;
             if (newPassword) {
                 updatePayload.current_password = currentPassword;
                 updatePayload.new_password = newPassword;
@@ -49,7 +51,7 @@ export default function Settings() {
             const response = await client.put('/auth/profile', updatePayload);
 
             // Sync React context
-            updateUser({ name: response.data.name });
+            updateUser({ name: response.data.name, currency: response.data.currency });
 
             toast.success("Profile updated successfully!");
 
@@ -79,7 +81,7 @@ export default function Settings() {
                         {/* Profile Section */}
                         <div className="space-y-5">
                             <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                                <User className="text-[#007550]" size={20} />
+                                <User className="text-brand" size={20} />
                                 Personal Information
                             </h3>
 
@@ -94,7 +96,7 @@ export default function Settings() {
                                             type="text"
                                             value={name}
                                             onChange={(e) => setName(e.target.value)}
-                                            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#007550] focus:ring-2 focus:ring-[#007550]/20 transition-all"
+                                            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all"
                                             placeholder="Your Name"
                                         />
                                     </div>
@@ -115,6 +117,18 @@ export default function Settings() {
                                     </div>
                                     <p className="text-[11px] text-slate-400 mt-1 italic">Email cannot be changed.</p>
                                 </div>
+                                <div className="space-y-1.5">
+                                    <label className="text-sm font-medium text-gray-700">Preferred Currency</label>
+                                    <select
+                                        value={currency}
+                                        onChange={(e) => setCurrency(e.target.value)}
+                                        className="w-full px-4 py-2.5 bg-slate-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all font-medium text-gray-700"
+                                    >
+                                        <option value="INR">₹ (INR)</option>
+                                        <option value="USD">$ (USD)</option>
+                                        <option value="EURO">€ (EURO)</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
 
@@ -123,7 +137,7 @@ export default function Settings() {
                         {/* Security Section */}
                         <div className="space-y-5">
                             <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                                <Lock className="text-[#007550]" size={20} />
+                                <Lock className="text-brand" size={20} />
                                 Security Setup
                             </h3>
                             <p className="text-sm text-slate-500">Leave these blank if you do not want to change your password.</p>
@@ -136,7 +150,7 @@ export default function Settings() {
                                             type={showCurrent ? "text" : "password"}
                                             value={currentPassword}
                                             onChange={(e) => setCurrentPassword(e.target.value)}
-                                            className="w-full pl-4 pr-10 py-2.5 bg-slate-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#007550] focus:ring-2 focus:ring-[#007550]/20 transition-all placeholder:text-slate-400"
+                                            className="w-full pl-4 pr-10 py-2.5 bg-slate-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all placeholder:text-slate-400"
                                             placeholder="••••••••"
                                         />
                                         <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors" onClick={() => setShowCurrent(!showCurrent)}>
@@ -153,7 +167,7 @@ export default function Settings() {
                                                 type={showNew ? "text" : "password"}
                                                 value={newPassword}
                                                 onChange={(e) => setNewPassword(e.target.value)}
-                                                className="w-full pl-4 pr-10 py-2.5 bg-slate-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#007550] focus:ring-2 focus:ring-[#007550]/20 transition-all placeholder:text-slate-400"
+                                                className="w-full pl-4 pr-10 py-2.5 bg-slate-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all placeholder:text-slate-400"
                                                 placeholder="••••••••"
                                             />
                                             <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors" onClick={() => setShowNew(!showNew)}>
@@ -169,7 +183,7 @@ export default function Settings() {
                                                 type={showConfirm ? "text" : "password"}
                                                 value={confirmPassword}
                                                 onChange={(e) => setConfirmPassword(e.target.value)}
-                                                className="w-full pl-4 pr-10 py-2.5 bg-slate-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-[#007550] focus:ring-2 focus:ring-[#007550]/20 transition-all placeholder:text-slate-400"
+                                                className="w-full pl-4 pr-10 py-2.5 bg-slate-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-all placeholder:text-slate-400"
                                                 placeholder="••••••••"
                                             />
                                             <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors" onClick={() => setShowConfirm(!showConfirm)}>
@@ -186,7 +200,7 @@ export default function Settings() {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="inline-flex items-center justify-center gap-2 rounded-lg font-medium px-6 py-2.5 transition-all active:scale-95 bg-[#007550] text-white hover:bg-[#007550]/90 shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
+                                className="inline-flex items-center justify-center gap-2 rounded-lg font-medium px-6 py-2.5 transition-all active:scale-95 bg-brand text-white hover:bg-dark shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
                             >
                                 {isLoading ? (
                                     <>

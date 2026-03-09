@@ -79,13 +79,13 @@ export default function MonthlyBarChart({ data: initialData }) {
                     <Bar
                         data={{
                             labels: sorted.map((d) => d.month),
-                            datasets: [{ data: sorted.map((d) => d.total), backgroundColor: '#007550', hoverBackgroundColor: '#3144c5', borderRadius: 4, borderSkipped: false, barThickness: 24, maxBarThickness: 32 }],
+                            datasets: [{ data: sorted.map((d) => d.total), backgroundColor: '#00ADB5', hoverBackgroundColor: '#3144c5', borderRadius: 4, borderSkipped: false, barThickness: 24, maxBarThickness: 32 }],
                         }}
                         options={{
                             responsive: true, maintainAspectRatio: false,
                             plugins: {
                                 legend: { display: false },
-                                tooltip: { backgroundColor: '#1c2434', titleColor: '#fff', bodyColor: '#8a99af', borderWidth: 0, cornerRadius: 5, padding: 12, callbacks: { label: (c) => ` ₹${c.parsed.y.toFixed(2)}` } },
+                                tooltip: { backgroundColor: '#222831', titleColor: '#fff', bodyColor: '#8a99af', borderWidth: 0, cornerRadius: 5, padding: 12, callbacks: { label: (c) => ` ₹${c.parsed.y.toFixed(2)}` } },
                             },
                             scales: {
                                 x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { family: 'Inter', size: 12 } } },

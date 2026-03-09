@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import client from '../api/client';
 import toast from 'react-hot-toast';
-import { getToday } from '../utils/formatters';
+import { getToday, getCurrencySymbol } from '../utils/formatters';
 import { CheckCircle2 } from 'lucide-react';
 
 const PAYMENT_METHODS = ['Cash', 'Credit Card', 'Debit Card', 'UPI', 'Bank Transfer', 'Other'];
@@ -45,7 +45,7 @@ export default function AddExpense() {
     if (success) {
         return (
             <div className="flex flex-col items-center justify-center py-24 animate-[fadeIn_0.3s_ease_forwards]">
-                <CheckCircle2 size={64} strokeWidth={1.5} className="text-[#007550] animate-[checkmark_0.4s_cubic-bezier(0.4,0,0.2,1)_forwards] mb-4" />
+                <CheckCircle2 size={64} strokeWidth={1.5} className="text-brand animate-[checkmark_0.4s_cubic-bezier(0.4,0,0.2,1)_forwards] mb-4" />
                 <h2 className="text-lg font-semibold text-gray-800">Expense added!</h2>
                 <p className="text-sm text-slate-400 mt-1">Redirecting...</p>
             </div>
@@ -66,8 +66,13 @@ export default function AddExpense() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                             <div className="flex flex-col gap-1.5">
                                 <label htmlFor="amount" className="text-[13px] font-medium text-slate-500">Amount <span className="text-red-500">*</span></label>
-                                <input id="amount" name="amount" type="number" step="1" min="1" className="w-full px-4 py-3 bg-transparent border-[1.5px] border-gray-200 rounded-md text-sm text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                                    placeholder="0" value={form.amount} onChange={handleChange} autoFocus required />
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                        <span className="text-slate-500 font-medium">{getCurrencySymbol()}</span>
+                                    </div>
+                                    <input id="amount" name="amount" type="number" step="1" min="1" className="w-full pl-9 pr-4 py-3 bg-transparent border-[1.5px] border-gray-200 rounded-md text-sm text-gray-800 outline-none focus:border-blue-600 focus:ring-0 transition-all placeholder:text-slate-400 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                        placeholder="0" value={form.amount} onChange={handleChange} autoFocus required />
+                                </div>
                             </div>
                             <div className="flex flex-col gap-1.5">
                                 <label htmlFor="category" className="text-[13px] font-medium text-slate-500">Category <span className="text-red-500">*</span></label>

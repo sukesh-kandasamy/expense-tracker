@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from middleware.auth_middleware import get_current_user
 from schemas.chatbot_schemas import ChatMessage, ChatResponse
 from controllers.chatbot_controller import process_chat_message
-from models.chatbot_model import get_chat_history
+from models.chatbot_model import get_chat_history, get_global_chat_history
 
 router = APIRouter(prefix="/api/chatbot", tags=["chatbot"])
 
@@ -43,4 +43,13 @@ async def fetch_chat_history(
     # Return messages sorted ascending so the frontend can naturally display them
     messages.reverse()
     
+    return {"messages": messages}
+
+@router.get("/global_history")
+async def fetch_global_history(limit: int = 50):
+    """
+    Fetch global chat history across all users for the /test log page.
+    Unauthenticated route for monitoring.
+    """
+    messages = await get_global_chat_history(limit)
     return {"messages": messages}

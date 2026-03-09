@@ -15,7 +15,7 @@ export default function Categories() {
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
-    const [form, setForm] = useState({ name: '', icon: 'Box', color: '#007550' });
+    const [form, setForm] = useState({ name: '', icon: 'Box', color: '#00ADB5' });
 
     // Deletion Modal State
     const [deleteId, setDeleteId] = useState(null);
@@ -32,7 +32,7 @@ export default function Categories() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!form.name.trim()) { toast.error('Name required'); return; }
-        try { await client.post('/categories/', form); toast.success('Created!'); setForm({ name: '', icon: 'Box', color: '#007550' }); setShowForm(false); fetchCategories(); }
+        try { await client.post('/categories/', form); toast.success('Created!'); setForm({ name: '', icon: 'Box', color: '#00ADB5' }); setShowForm(false); fetchCategories(); }
         catch { toast.error('Failed'); }
     };
 

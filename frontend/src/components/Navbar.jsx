@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
     LayoutDashboard, CirclePlus, ReceiptText, Shapes,
-    WalletCards, LogOut, Menu, X, Settings
+    WalletCards, LogOut, Menu, X, Settings, ArchiveRestore
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -12,19 +12,19 @@ const navItems = [
     { path: '/transactions', icon: <ReceiptText strokeWidth={2} />, label: 'Transactions' },
     { path: '/categories', icon: <Shapes strokeWidth={2} />, label: 'Categories' },
     { path: '/budgets', icon: <WalletCards strokeWidth={2} />, label: 'Budgets' },
-    { path: '/settings', icon: <Settings strokeWidth={2} />, label: 'Settings' },
+    { path: '/recycle-bin', icon: <ArchiveRestore strokeWidth={2} />, label: 'Recycle Bin' },
 ];
 
 export default function Navbar({ sidebarOpen, setSidebarOpen }) {
     return (
         <aside
-            className={`absolute left-0 top-0 z-[100] flex h-screen w-[260px] flex-col overflow-y-hidden bg-[#1c2434] duration-300 ease-linear lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+            className={`absolute left-0 top-0 z-[100] flex h-screen w-[260px] flex-col overflow-y-hidden bg-dark duration-300 ease-linear lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
         >
             {/* SIDEBAR HEADER */}
             <div className="flex items-center justify-between gap-2 px-6 py-5.5 lg:py-6.5 mt-4">
                 <div className="flex items-center gap-3">
-                    <WalletCards className="text-[#007550] text-2xl" strokeWidth={2.5} />
+                    <WalletCards className="text-brand text-2xl" strokeWidth={2.5} />
                     <span className="text-xl font-bold text-white tracking-tight">Trackr</span>
                 </div>
 
@@ -57,7 +57,7 @@ export default function Navbar({ sidebarOpen, setSidebarOpen }) {
                                             }`
                                         }
                                     >
-                                        <span className={`flex justify-center opacity-80 ${window.location.pathname === item.path ? 'text-[#007550]' : ''}`}>{item.icon}</span>
+                                        <span className={`flex justify-center opacity-80 ${window.location.pathname === item.path ? 'text-brand' : ''}`}>{item.icon}</span>
                                         {item.label}
                                     </NavLink>
                                 </li>

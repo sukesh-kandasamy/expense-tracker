@@ -20,6 +20,7 @@ class ExpenseUpdate(BaseModel):
 
 class ExpenseOut(BaseModel):
     id: str
+    transaction_id: str
     amount: float
     category: str
     date: str

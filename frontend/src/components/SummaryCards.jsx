@@ -20,7 +20,7 @@ export default function SummaryCards({ data }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
             {cards.map((c) => (
                 <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-[0_8px_13px_-3px_rgba(0,0,0,0.07)] group" key={c.key}>
-                    <div className="flex h-11.5 w-11.5 items-center justify-center rounded-full bg-blue-50 text-[#007550] mb-4 p-3 transition-colors group-hover:bg-[#3144c5] group-hover:text-white">
+                    <div className="flex h-11.5 w-11.5 items-center justify-center rounded-full bg-blue-50 text-brand mb-4 p-3 transition-colors group-hover:bg-[#3144c5] group-hover:text-white">
                         {c.icon}
                     </div>
 

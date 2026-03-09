@@ -3,7 +3,8 @@ from typing import Optional
 from schemas.expense_schemas import ExpenseCreate, ExpenseUpdate
 from controllers.expense_controller import (
     create_expense, get_expenses, get_expense,
-    update_expense, delete_expense
+    update_expense, delete_expense,
+    get_recycled_expenses, restore_expense, permanent_delete_expense
 )
 from middleware.auth_middleware import get_current_user
 
@@ -33,6 +34,15 @@ async def get_expenses_route(
     )
 
 
+@router.get("/recycled")
+async def get_recycled_expenses_route(
+    page: int = Query(1, ge=1),
+    limit: int = Query(10, ge=1, le=100),
+    user=Depends(get_current_user)
+):
+    return await get_recycled_expenses(user["id"], page, limit)
+
+
 @router.get("/{expense_id}")
 async def get_expense_route(expense_id: str, user=Depends(get_current_user)):
     return await get_expense(expense_id, user["id"])
@@ -43,6 +53,16 @@ async def update_expense_route(expense_id: str, data: ExpenseUpdate, user=Depend
     return await update_expense(expense_id, user["id"], data)
 
 
+@router.put("/{expense_id}/restore")
+async def restore_expense_route(expense_id: str, user=Depends(get_current_user)):
+    return await restore_expense(expense_id, user["id"])
+
+
 @router.delete("/{expense_id}")
 async def delete_expense_route(expense_id: str, user=Depends(get_current_user)):
     return await delete_expense(expense_id, user["id"])
+
+
+@router.delete("/{expense_id}/permanent")
+async def permanent_delete_expense_route(expense_id: str, user=Depends(get_current_user)):
+    return await permanent_delete_expense(expense_id, user["id"])
