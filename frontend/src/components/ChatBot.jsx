@@ -18,6 +18,8 @@ export default function ChatBot() {
     const [isTyping, setIsTyping] = useState(false);
     const messagesEndRef = useRef(null);
     const scrollContainerRef = useRef(null);
+    const inputRef = useRef(null);
+    const prevScrollHeight = useRef(0);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -63,18 +65,11 @@ export default function ChatBot() {
                 const olderMessages = response.data.messages;
 
                 if (olderMessages.length > 0) {
-                    const currentScrollHeight = scrollContainerRef.current.scrollHeight;
+                    prevScrollHeight.current = scrollContainerRef.current.scrollHeight;
                     const formatted = olderMessages.map(m => ({ id: m.id || Date.now() + Math.random(), text: m.text, isBot: m.sender === 'bot' }));
 
                     setMessages(prev => [...formatted, ...prev]);
                     setSkip(prev => prev + olderMessages.length);
-
-                    // Maintain scroll position after prepend
-                    requestAnimationFrame(() => {
-                        if (scrollContainerRef.current) {
-                            scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight - currentScrollHeight;
-                        }
-                    });
                 }
                 if (olderMessages.length < 5) setHasMore(false);
             } catch (error) {
@@ -85,8 +80,23 @@ export default function ChatBot() {
         }
     };
 
+    // Scroll behavior effect
     useEffect(() => {
-        scrollToBottom();
+        if (prevScrollHeight.current > 0 && scrollContainerRef.current) {
+            // If we just prepended messages, maintain scroll to avoid jumping
+
+            // Allow DOM to flush
+            setTimeout(() => {
+                if (scrollContainerRef.current) {
+                    const newScrollHeight = scrollContainerRef.current.scrollHeight;
+                    scrollContainerRef.current.scrollTop = newScrollHeight - prevScrollHeight.current;
+                    prevScrollHeight.current = 0;
+                }
+            }, 10);
+        } else {
+            // Otherwise, we added a new message or isTyping changed, normal scroll down
+            scrollToBottom();
+        }
     }, [messages, isTyping]);
 
     const handleSend = async (e) => {

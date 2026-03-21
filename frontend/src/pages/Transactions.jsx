@@ -8,6 +8,8 @@ import EmptyState from '../components/EmptyState';
 import DeleteConfirmModal from '../components/DeleteConfirmModal';
 import Icon from '../components/Icon';
 
+
+
 export default function Transactions() {
     const [expenses, setExpenses] = useState([]);
     const [total, setTotal] = useState(0);
@@ -23,6 +25,11 @@ export default function Transactions() {
     // Deletion Modal State
     const [deleteId, setDeleteId] = useState(null);
     const [isDeleting, setIsDeleting] = useState(false);
+
+    // Bulk Deletion State
+    const [selectedIds, setSelectedIds] = useState(new Set());
+    const [isBulkDeleting, setIsBulkDeleting] = useState(false);
+    const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
 
     // Editing Modal State
     const [editingExpense, setEditingExpense] = useState(null);
@@ -82,6 +89,35 @@ export default function Transactions() {
         }
     };
 
+    const toggleSelectAll = (e) => {
+        if (e.target.checked) setSelectedIds(new Set(expenses.map(exp => exp.id)));
+        else setSelectedIds(new Set());
+    };
+
+    const toggleSelect = (id) => {
+        const newSet = new Set(selectedIds);
+        if (newSet.has(id)) newSet.delete(id);
+        else newSet.add(id);
+        setSelectedIds(newSet);
+    };
+
+    const performBulkDelete = async () => {
+        setIsBulkDeleting(true);
+        try {
+            await client.post('/expenses/bulk-delete', {
+                expense_ids: Array.from(selectedIds)
+            });
+            toast.success(`${selectedIds.size} transactions deleted`);
+            setSelectedIds(new Set());
+            setShowBulkDeleteModal(false);
+            fetchExpenses();
+        } catch {
+            toast.error('Failed to delete transactions');
+        } finally {
+            setIsBulkDeleting(false);
+        }
+    };
+
     const handleSort = (col) => {
         if (sortBy === col) setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc');
         else { setSortBy(col); setSortOrder('desc'); }
@@ -103,9 +139,20 @@ export default function Transactions() {
                     <h1 className="text-[22px] font-bold text-gray-800">Transactions</h1>
                     <p className="text-sm text-slate-400 mt-0.5">{total} total</p>
                 </div>
-                <button className="inline-flex items-center justify-center gap-2 rounded-md font-medium text-sm px-5 py-2.5 transition-all active:scale-95 bg-white text-gray-800 border border-gray-200 hover:bg-slate-50 shadow-sm text-[13px]" onClick={() => setShowFilters(!showFilters)}>
-                    <Filter size={16} strokeWidth={2} /> Filters
-                </button>
+                <div className="flex items-center gap-3">
+                    {selectedIds.size > 0 && (
+                        <button 
+                            onClick={() => setShowBulkDeleteModal(true)}
+                            className="inline-flex items-center justify-center gap-2 rounded-md font-medium text-sm px-5 py-2.5 transition-all active:scale-95 bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 shadow-sm text-[13px]"
+                        >
+                            <Trash2 size={16} strokeWidth={2} /> 
+                            Delete Selected ({selectedIds.size})
+                        </button>
+                    )}
+                    <button className="inline-flex items-center justify-center gap-2 rounded-md font-medium text-sm px-5 py-2.5 transition-all active:scale-95 bg-white text-gray-800 border border-gray-200 hover:bg-slate-50 shadow-sm text-[13px]" onClick={() => setShowFilters(!showFilters)}>
+                        <Filter size={16} strokeWidth={2} /> Filters
+                    </button>
+                </div>
             </div>
 
             {showFilters && (
@@ -145,6 +192,14 @@ export default function Transactions() {
                         <table className="w-full text-[13px]">
                             <thead className="border-b border-gray-200 text-left">
                                 <tr>
+                                    <th className="w-12 px-5 py-4">
+                                        <input 
+                                            type="checkbox" 
+                                            className="rounded border-gray-300 text-brand focus:ring-brand cursor-pointer"
+                                            checked={expenses.length > 0 && selectedIds.size === expenses.length}
+                                            onChange={toggleSelectAll}
+                                        />
+                                    </th>
                                     {[{ col: 'date', label: 'Date' }, { col: 'category', label: 'Category' }, { col: null, label: 'Description' }, { col: null, label: 'Payment' }, { col: 'amount', label: 'Amount' }].map(({ col, label }) => (
                                         <th key={label}
                                             className={`px-5 py-4 font-medium text-slate-400 text-[12px] uppercase tracking-wider ${col ? 'cursor-pointer select-none hover:text-slate-500' : ''} ${label === 'Amount' ? 'text-right' : ''}`}
@@ -157,7 +212,15 @@ export default function Transactions() {
                             </thead>
                             <tbody>
                                 {expenses.map((e) => (
-                                    <tr key={e.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors group">
+                                    <tr key={e.id} className={`border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors group ${selectedIds.has(e.id) ? 'bg-slate-50' : ''}`}>
+                                        <td className="px-5 py-4">
+                                            <input 
+                                                type="checkbox" 
+                                                className="rounded border-gray-300 text-brand focus:ring-brand cursor-pointer"
+                                                checked={selectedIds.has(e.id)}
+                                                onChange={() => toggleSelect(e.id)}
+                                            />
+                                        </td>
                                         <td className="px-5 py-4 text-slate-500">{formatDate(e.date)}</td>
                                         <td className="px-5 py-4">
                                             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-blue-50 text-blue-600">
@@ -218,6 +281,15 @@ export default function Transactions() {
                 isLoading={isDeleting}
                 title="Delete Transaction?"
                 description="Are you sure you want to delete this expense transaction? This action cannot be undone."
+            />
+            
+            <DeleteConfirmModal
+                isOpen={showBulkDeleteModal}
+                onClose={() => setShowBulkDeleteModal(false)}
+                onConfirm={performBulkDelete}
+                isLoading={isBulkDeleting}
+                title="Delete Multiple Transactions?"
+                description={`Are you sure you want to delete ${selectedIds.size} transactions? This action cannot be undone.`}
             />
             {/* Edit Modal */}
             {editingExpense && (

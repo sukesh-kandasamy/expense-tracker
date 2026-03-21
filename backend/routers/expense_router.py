@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, Query
 from typing import Optional
-from schemas.expense_schemas import ExpenseCreate, ExpenseUpdate
+from schemas.expense_schemas import ExpenseCreate, ExpenseUpdate, ExpenseBulkDelete
 from controllers.expense_controller import (
     create_expense, get_expenses, get_expense,
-    update_expense, delete_expense,
+    update_expense, delete_expense, delete_multiple_expenses,
     get_recycled_expenses, restore_expense, permanent_delete_expense
 )
 from middleware.auth_middleware import get_current_user
@@ -56,6 +56,11 @@ async def update_expense_route(expense_id: str, data: ExpenseUpdate, user=Depend
 @router.put("/{expense_id}/restore")
 async def restore_expense_route(expense_id: str, user=Depends(get_current_user)):
     return await restore_expense(expense_id, user["id"])
+
+
+@router.post("/bulk-delete")
+async def delete_multiple_expenses_route(data: ExpenseBulkDelete, user=Depends(get_current_user)):
+    return await delete_multiple_expenses(data, user["id"])
 
 
 @router.delete("/{expense_id}")

@@ -28,3 +28,6 @@ class ExpenseOut(BaseModel):
     payment_method: str
     user_id: str
     created_at: str
+
+class ExpenseBulkDelete(BaseModel):
+    expense_ids: list[str]

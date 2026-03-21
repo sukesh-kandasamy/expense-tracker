@@ -12,6 +12,6 @@ async def get_dashboard_summary(user=Depends(get_current_user)):
 
 
 @router.get("/monthly-trend")
-async def get_dashboard_monthly_trend(skip: int = 0, limit: int = 6, user=Depends(get_current_user)):
-    trend = await aggregate_monthly(user["id"], skip=skip, limit=limit)
+async def get_dashboard_monthly_trend(skip: int = 0, limit: int = 6, start_date: str = None, end_date: str = None, user=Depends(get_current_user)):
+    trend = await aggregate_monthly(user["id"], skip=skip, limit=limit, start_date=start_date, end_date=end_date)
     return [{"month": m["_id"], "total": m["total"]} for m in trend]

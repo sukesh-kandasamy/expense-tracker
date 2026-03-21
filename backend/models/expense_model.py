@@ -69,6 +69,23 @@ async def delete_expense(expense_id: str, user_id: str):
         return True
     return False
 
+async def delete_multiple_expenses(expense_ids: list[str], user_id: str):
+    db = get_database()
+    object_ids = [ObjectId(eid) for eid in expense_ids]
+    
+    cursor = db.expenses.find({"_id": {"$in": object_ids}, "user_id": user_id})
+    expenses = await cursor.to_list(length=len(expense_ids))
+    
+    if not expenses:
+        return 0
+        
+    for exp in expenses:
+        exp["deleted_at"] = datetime.now(timezone.utc).isoformat()
+        
+    await db.recycle_bin.insert_many(expenses)
+    result = await db.expenses.delete_many({"_id": {"$in": object_ids}, "user_id": user_id})
+    return result.deleted_count
+
 async def get_recycled_expenses(user_id: str, skip: int = 0, limit: int = 10):
     db = get_database()
     cursor = db.recycle_bin.find({"user_id": user_id}).sort("deleted_at", -1).skip(skip).limit(limit)
@@ -113,10 +130,18 @@ async def aggregate_by_category(user_id: str, month: str = None):
     return await cursor.to_list(length=100)
 
 
-async def aggregate_monthly(user_id: str, skip: int = 0, limit: int = 6):
+async def aggregate_monthly(user_id: str, skip: int = 0, limit: int = 6, start_date: str = None, end_date: str = None):
     db = get_database()
+    match = {"user_id": user_id}
+    if start_date or end_date:
+        match["date"] = {}
+        if start_date:
+            match["date"]["$gte"] = start_date
+        if end_date:
+            match["date"]["$lte"] = end_date
+
     pipeline = [
-        {"$match": {"user_id": user_id}},
+        {"$match": match},
         {"$addFields": {"month": {"$substr": ["$date", 0, 7]}}},
         {"$group": {"_id": "$month", "total": {"$sum": "$amount"}}},
         {"$sort": {"_id": -1}},
@@ -129,12 +154,12 @@ async def aggregate_monthly(user_id: str, skip: int = 0, limit: int = 6):
 
 async def get_total_expenses(user_id: str, month: str = None):
     db = get_database()
-    match = {"user_id": user_id}
+    match_month = {"user_id": user_id}
     if month:
-        match["date"] = {"$regex": f"^{month}"}
+        match_month["date"] = {"$regex": f"^{month}"}
 
     pipeline = [
-        {"$match": match},
+        {"$match": match_month},
         {"$group": {"_id": None, "total": {"$sum": "$amount"}}}
     ]
     cursor = db.expenses.aggregate(pipeline)

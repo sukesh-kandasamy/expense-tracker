@@ -5,6 +5,10 @@ async def find_user_by_email(email: str):
     db = get_database()
     return await db.users.find_one({"email": email})
 
+async def find_user_by_id(user_id: str):
+    db = get_database()
+    return await db.users.find_one({"_id": ObjectId(user_id)})
+
 
 async def create_user(user_data: dict):
     db = get_database()

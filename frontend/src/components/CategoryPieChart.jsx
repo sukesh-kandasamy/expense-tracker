@@ -3,7 +3,7 @@ import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import { PieChart } from 'lucide-react';
 import EmptyState from './EmptyState';
 import Icon from './Icon';
-import { formatCurrency } from '../utils/formatters';
+import { formatCurrency, getCurrencySymbol } from '../utils/formatters';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -24,7 +24,7 @@ export default function CategoryPieChart({ data }) {
                         responsive: true, maintainAspectRatio: false,
                         plugins: {
                             legend: { display: false },
-                            tooltip: { backgroundColor: '#222831', titleColor: '#fff', bodyColor: '#8a99af', borderWidth: 0, cornerRadius: 5, padding: 12, callbacks: { label: (c) => ` ₹${c.parsed.toFixed(2)}` } },
+                            tooltip: { backgroundColor: '#222831', titleColor: '#fff', bodyColor: '#8a99af', borderWidth: 0, cornerRadius: 5, padding: 12, callbacks: { label: (c) => ` ${getCurrencySymbol()}${c.parsed.toFixed(2)}` } },
                         },
                     }}
                 />
