@@ -25,7 +25,11 @@ venv/
 
 # Environment variables
 .env
-.env.*
+.env.local
+.env.development
+.env.production
+.env.test
+# Keep the example file tracked
 !.env.example
 
 # Editor and OS
